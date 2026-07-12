@@ -100,6 +100,7 @@
     transition: background .15s, border-color .15s, color .15s;
   }
   .pill-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .help-btn { padding: 5px 12px; font-weight: 700; }
 
   .lang-wrap { display: flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
   .lang-btn {
@@ -259,6 +260,13 @@
   .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 10px; }
   .modal-body { font-size: 13.5px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
   .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+  .help-modal { max-width: 560px; text-align: left; }
+  .help-body { font-size: 13.5px; color: var(--muted); line-height: 1.7; margin-bottom: 22px; max-height: 60vh; overflow-y: auto; }
+  .help-body h4 { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--text); margin: 16px 0 6px; }
+  .help-body h4:first-child { margin-top: 0; }
+  .help-body ul { margin: 0 0 0 18px; padding: 0; }
+  .help-body li { margin-bottom: 4px; }
+  .help-body kbd { background: var(--inp-bg); border: 1px solid var(--border); border-radius: 4px; padding: 1px 6px; font-family: inherit; font-size: 12px; font-weight: 600; color: var(--text); }
   .btn-danger { background: var(--err); color: #fff; border: none; border-radius: 6px; padding: 9px 18px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
   .btn-danger:hover { opacity: .9; }
 
@@ -279,6 +287,7 @@
     <div id="clock"></div>
   </div>
   <div class="hdr-right">
+    <button class="pill-btn help-btn" id="help-btn" title="Help" aria-label="Help">?</button>
     <button class="pill-btn" id="theme-btn"></button>
     <div class="lang-wrap">
       <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
@@ -369,6 +378,16 @@
     <div class="modal-actions">
       <button class="btn-outline" onclick="closeConfirm()" data-i18n="confirm.cancel">Cancel</button>
       <button class="btn-danger" onclick="confirmYes()" data-i18n="confirm.yes">Yes, Delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="help-overlay">
+  <div class="modal help-modal">
+    <div class="modal-title" data-i18n="help.title">How to Use FTP Decision Tree</div>
+    <div class="help-body" data-i18n="help.body"></div>
+    <div class="modal-actions">
+      <button class="btn-calc" onclick="closeHelp()" data-i18n="help.close">Got it</button>
     </div>
   </div>
 </div>
@@ -493,7 +512,39 @@ const LANG = {
     'confirm.clearLog.body':'This will permanently delete all logged decisions. This cannot be undone.',
     'confirm.clearData.title':'Clear Uploaded Data?',
     'confirm.clearData.body':'This will remove the loaded FTP rate table from this browser. You will need to re-upload the Excel file.',
-    'confirm.yes':'Yes, Delete', 'confirm.cancel':'Cancel'
+    'confirm.yes':'Yes, Delete', 'confirm.cancel':'Cancel',
+
+    'help.title':'How to Use FTP Decision Tree',
+    'help.close':'Got it',
+    'help.body':`
+      <h4>1. Load your rate table</h4>
+      <ul>
+        <li>Go to the <b>Data</b> tab and upload an <code>.xlsx</code> workbook (drag &amp; drop, or click to browse).</li>
+        <li>The tool contains no pricing logic of its own — it only shows what your Excel file defines.</li>
+      </ul>
+      <h4>2. Walk the Decision Tree</h4>
+      <ul>
+        <li>Answer each question by clicking an option, or press <kbd>1</kbd>–<kbd>9</kbd> to pick it instantly.</li>
+        <li>Options that can never lead to a defined rate are shown disabled — dead ends are impossible.</li>
+        <li>Press <kbd>Backspace</kbd> to go back a step, or click a completed step in the breadcrumb.</li>
+      </ul>
+      <h4>3. Review &amp; confirm the result</h4>
+      <ul>
+        <li>Every FTP rate on file for your combination is listed — base rate and any campaign overrides — with its tenor, amount, and campaign conditions.</li>
+        <li>Select the row that matches your customer, then click <b>Confirm &amp; Log Decision</b> (or press <kbd>Enter</kbd>).</li>
+      </ul>
+      <h4>4. Track your decisions</h4>
+      <ul>
+        <li>Every confirmed decision is timestamped in the <b>Decision Log</b> tab.</li>
+        <li>Export the log to <code>.xlsx</code> at any time, or clear it (behind a confirmation prompt).</li>
+      </ul>
+      <h4>Keyboard shortcuts</h4>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>9</kbd> — select an option</li>
+        <li><kbd>Enter</kbd> — confirm the selected result</li>
+        <li><kbd>Backspace</kbd> — go back one step</li>
+        <li><kbd>Esc</kbd> — close a dialog</li>
+      </ul>`
   },
   tr: {
     'tabs.tree':'Karar Ağacı', 'tabs.log':'Karar Kaydı', 'tabs.data':'Veri',
@@ -544,7 +595,39 @@ const LANG = {
     'confirm.clearLog.body':'Bu işlem tüm kayıtlı kararları kalıcı olarak siler. Geri alınamaz.',
     'confirm.clearData.title':'Yüklenen Veriler Temizlensin mi?',
     'confirm.clearData.body':'Bu işlem yüklü FTP oran tablosunu bu tarayıcıdan kaldıracaktır. Excel dosyasını tekrar yüklemeniz gerekecek.',
-    'confirm.yes':'Evet, Sil', 'confirm.cancel':'Vazgeç'
+    'confirm.yes':'Evet, Sil', 'confirm.cancel':'Vazgeç',
+
+    'help.title':'FTP Karar Ağacı Nasıl Kullanılır',
+    'help.close':'Anladım',
+    'help.body':`
+      <h4>1. Oran tablonuzu yükleyin</h4>
+      <ul>
+        <li><b>Veri</b> sekmesinden bir <code>.xlsx</code> dosyası yükleyin (sürükleyip bırakın veya tıklayıp seçin).</li>
+        <li>Aracın kendi başına bir fiyatlama mantığı yoktur — yalnızca Excel dosyanızda tanımlı olanı gösterir.</li>
+      </ul>
+      <h4>2. Karar Ağacını izleyin</h4>
+      <ul>
+        <li>Her soruyu bir seçeneğe tıklayarak yanıtlayın, ya da anında seçmek için <kbd>1</kbd>–<kbd>9</kbd> tuşlarına basın.</li>
+        <li>Tanımlı bir orana asla ulaşamayacak seçenekler pasif gösterilir — çıkmaz sokak mümkün değildir.</li>
+        <li>Bir adım geri gitmek için <kbd>Backspace</kbd> tuşuna basın veya üstteki adım çubuğundan tamamlanmış bir adıma tıklayın.</li>
+      </ul>
+      <h4>3. Sonucu inceleyip onaylayın</h4>
+      <ul>
+        <li>Kombinasyonunuz için tanımlı tüm FTP oranları — baz oran ve varsa tüm kampanya istisnaları — vade, tutar ve kampanya koşullarıyla birlikte listelenir.</li>
+        <li>Müşterinize uyan satırı seçin, ardından <b>Onayla ve Kaydet</b>&rsquo;e tıklayın (veya <kbd>Enter</kbd>&rsquo;a basın).</li>
+      </ul>
+      <h4>4. Kararlarınızı takip edin</h4>
+      <ul>
+        <li>Onaylanan her karar zaman damgasıyla <b>Karar Kaydı</b> sekmesine işlenir.</li>
+        <li>Kaydı istediğiniz zaman <code>.xlsx</code> olarak dışa aktarın veya (onay istemi arkasında) temizleyin.</li>
+      </ul>
+      <h4>Klavye kısayolları</h4>
+      <ul>
+        <li><kbd>1</kbd>–<kbd>9</kbd> — bir seçeneği seçer</li>
+        <li><kbd>Enter</kbd> — seçili sonucu onaylar</li>
+        <li><kbd>Backspace</kbd> — bir adım geri gider</li>
+        <li><kbd>Esc</kbd> — açık pencereyi kapatır</li>
+      </ul>`
   }
 };
 
@@ -850,6 +933,10 @@ function copyResult() {
    KEYBOARD NAVIGATION
 ───────────────────────────────────────────────────────────── */
 document.addEventListener('keydown', e => {
+  if ($('help-overlay').classList.contains('show')) {
+    if (e.key === 'Escape') closeHelp();
+    return;
+  }
   if (e.key === 'Escape') { closeConfirm(); return; }
   if (currentView !== 'tree') return;
   const typing = isTypingInInput();
@@ -969,6 +1056,12 @@ function askConfirm(titleKey, bodyKey, onYes) {
 }
 function confirmYes() { if (confirmAction) confirmAction(); closeConfirm(); }
 function closeConfirm() { $('confirm-overlay').classList.remove('show'); confirmAction = null; }
+
+/* ─────────────────────────────────────────────────────────────
+   HELP MODAL
+───────────────────────────────────────────────────────────── */
+function openHelp() { $('help-overlay').classList.add('show'); }
+function closeHelp() { $('help-overlay').classList.remove('show'); }
 
 /* ─────────────────────────────────────────────────────────────
    EXCEL IMPORT (DATA VIEW)
@@ -1158,6 +1251,8 @@ function setLang(l) { lang = l; localStorage.setItem('ftp_lang', l); applyLang()
 document.addEventListener('DOMContentLoaded', () => {
   $('app-version').textContent = 'v' + APP_VERSION;
   $('theme-btn').addEventListener('click', () => { dark = !dark; localStorage.setItem('ftp_dark', dark); applyTheme(); });
+  $('help-btn').addEventListener('click', openHelp);
+  $('help-overlay').addEventListener('click', e => { if (e.target === $('help-overlay')) closeHelp(); });
 
   applyTheme();
   applyLang();
